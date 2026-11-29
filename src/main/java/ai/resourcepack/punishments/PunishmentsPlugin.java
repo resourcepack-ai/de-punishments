@@ -50,7 +50,9 @@ public final class PunishmentsPlugin extends JavaPlugin {
                 .enabledWhen(() -> getConfig().getBoolean("update-check", true))
                 .player((player, update) -> msg.tellRaw(player, "Punishments <white>" + update.latest()
                         + "</white> is out (you have " + update.running() + "). <u><click:open_url:'" + update.url()
-                        + "'><hover:show_text:'" + update.url() + "'>Get it on SpigotMC</hover></click></u>")) : null;
+                        + "'><hover:show_text:'" + update.url() + "'>Update</hover></click></u> "
+                        + "<dark_gray>·</dark_gray> <#8c9eff><u><click:open_url:'" + ai.resourcepack.common.banner.StartupBanner.DISCORD
+                        + "'><hover:show_text:'" + ai.resourcepack.common.banner.StartupBanner.DISCORD + "'>Discord</hover></click></u></#8c9eff>")) : null;
         ai.resourcepack.common.banner.StartupBanner banner = ai.resourcepack.common.banner.StartupBanner.begin(this)
                 .name("Punishments")
                 .addonOf("Dialog Engine")
