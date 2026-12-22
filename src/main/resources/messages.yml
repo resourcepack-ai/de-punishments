@@ -1,10 +1,31 @@
-# Every word Punishments says. MiniMessage: <red>, <#3670f8>, <bold>, <newline>...
-# https://docs.advntr.dev/minimessage/format.html
+# Everything Punishments says, to translate or reword.
 #
-# Placeholders: {target} {actor} {reason} {length} {expires} {id} {count}
-# {type} (Warning, Mute, ...) and anything noted beside a line.
+# Change the text in quotes, then run /punishments reload.
+#
+#   {name}               A value the plugin fills in. Move it, repeat it or
+#                        leave it out, but keep its spelling.
+#   {count:item|items}   Picks a word by the number: "1 item", "2 items". Three
+#                        words are one, few and many, for Russian and the like.
+#   <red>  <#ff8800>     Colors and formatting (MiniMessage), except where a
+#                        section says plain text.
+#
+# Values most messages have: {target} {actor} {reason} {length} {expires} {id}
+# {count} {type} (Warning, Mute, ...), and anything noted beside a line.
+#
+# An empty message ("") is not sent to chat at all. Start a line over by
+# deleting it: whatever is missing here is said in English.
+#
+# When an update adds or rewords messages this file gains them, and every line
+# you changed stays as you wrote it. Comments you add are not carried over; the
+# old file is kept as messages.yml.old.
+#
+# The reasons and lengths staff pick from, and what a punishment with no reason
+# says, are in config.yml.
 
+# In front of everything staff are told.
 prefix: "<#3670f8>Punish</#3670f8> <dark_gray>»</dark_gray> <gray>"
+
+# Single words, put into the messages below.
 permanent: "Permanent"
 never: "never"
 console-name: "Console"
@@ -136,3 +157,62 @@ players:
   nobody: "Nobody else is online"
 
 reloaded: "Reloaded config and messages."
+
+# A newer version, told to staff.
+update: "Punishments <white>{latest}</white> is out (you have {running}). <u><click:open_url:'{url}'><hover:show_text:'{url}'>Update</hover></click></u>"
+
+# How a length is written, biggest first: "2d 3h". PLAIN text.
+durations:
+  years: "{count}y"
+  days: "{count}d"
+  hours: "{count}h"
+  minutes: "{count}m"
+  seconds: "{count}s"
+
+# What a command says when it is typed wrong, as {usage} above. PLAIN text.
+# {command} is its name in config.yml; -s, -ip, reload and revoke are typed as
+# they are here, so leave those.
+usage:
+  punish: "/{command} [player]"
+  warn: "/{command} <player> [-s] [reason]"
+  unwarn: "/{command} <player>"
+  mute: "/{command} <player> [length] [-s] [reason]"
+  unmute: "/{command} <player>"
+  kick: "/{command} <player> [-s] [reason]"
+  tempban: "/{command} <player> <length> [-s] [-ip] [reason]"
+  ban: "/{command} <player> [length] [-s] [-ip] [reason]"
+  unban: "/{command} <player>"
+  history: "/{command} <player>"
+  punishments: "/{command} reload | revoke <id>"
+
+# What the server's /help says each command does. PLAIN text.
+descriptions:
+  punish: "Open the punishment panel"
+  warn: "Warn a player"
+  unwarn: "Take back a player's last warning"
+  mute: "Mute a player, for a while or for good"
+  unmute: "Let a muted player talk again"
+  kick: "Kick a player"
+  tempban: "Ban a player for a while"
+  ban: "Ban a player"
+  unban: "Lift a player's ban"
+  history: "Show a player's punishments"
+  punishments: "Reload Punishments, or revoke a punishment by its number"
+
+# The console. PLAIN text.
+console:
+  tagline: "Warn, mute, kick and ban from a panel."
+  panel-ready: "/punish opens it"
+  panel-none: "Commands only. Install Dialog Engine for the panel"
+  dialog-engine-unusable: "Dialog Engine is installed but could not be used ({error}); commands only. The panel needs Dialog Engine {needed} or newer."
+  screen-missing: "Dialog Engine has no {screen}; the console above says why."
+  database-not-opened: "Could not open the punishment database: {error}"
+  disabled: "Punishments is disabled. Fix storage: in config.yml and restart."
+  database-error: "Database error"
+  escalation-skipped: "Skipped the warning escalation for {target}: their name is not safe to put in a command."
+  ban-not-checked: "Could not check {name} for bans; letting them in"
+
+  # This file
+  messages:
+    not-read: "Could not read or write messages.yml, so the wording stays as it was: {error}"
+    not-yaml: "messages.yml is not valid YAML, so the wording stays as it was. {error}"

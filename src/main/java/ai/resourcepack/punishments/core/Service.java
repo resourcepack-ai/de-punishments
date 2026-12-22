@@ -105,7 +105,7 @@ public final class Service {
             try {
                 result = work.run();
             } catch (SQLException | RuntimeException e) {
-                plugin.getLogger().log(Level.SEVERE, "Database error", e);
+                plugin.getLogger().log(Level.SEVERE, Msg.console("database-error"), e);
                 if (errorsTo != null) Bukkit.getScheduler().runTask(plugin, () -> msg().tell(errorsTo, "errors.storage", null));
                 return;
             }
@@ -126,7 +126,7 @@ public final class Service {
                     T result = work.run();
                     onMain(() -> answer.complete(result));
                 } catch (SQLException | RuntimeException e) {
-                    plugin.getLogger().log(Level.SEVERE, "Database error", e);
+                    plugin.getLogger().log(Level.SEVERE, Msg.console("database-error"), e);
                     onMain(() -> answer.completeExceptionally(e));
                 }
             });
@@ -360,8 +360,7 @@ public final class Service {
                 // from a lax offline-mode server, say) skips the escalation
                 // rather than running something nobody wrote.
                 if (threshold != null && !SAFE_NAME.matcher(p.targetName()).matches()) {
-                    plugin.getLogger().warning("Skipped the warning escalation for " + p.target()
-                            + ": their name is not safe to put in a command.");
+                    plugin.getLogger().warning(Msg.console("escalation-skipped", "target", p.target()));
                     threshold = null;
                 }
                 if (threshold != null) {
@@ -429,7 +428,7 @@ public final class Service {
     public void announce(String kind, boolean silent, Msg.Vars v, CommandSender actor) {
         String mode = silent ? "staff" : settings().broadcast(kind);
         if (mode.equals("none")) return;
-        String line = msg().raw("prefix") + (silent ? msg().raw("silent-tag") : "") + msg().fill(msg().raw("broadcast." + kind), v);
+        String line = msg().raw("prefix") + (silent ? msg().raw("silent-tag") : "") + msg().raw("broadcast." + kind, v);
         var component = Msg.MM.deserialize(line);
         if (mode.equals("everyone")) {
             for (Player p : Bukkit.getOnlinePlayers()) Platform.send(p, component);
@@ -573,9 +572,9 @@ public final class Service {
             if (shown++ >= 15) break;
             Msg.Vars v = vars(p);
             String lengthPart = p.type() == Type.MUTE || p.type() == Type.BAN
-                    ? msg.fill(msg.raw("history.length-part"), v) : "";
-            v.raw("length_part", lengthPart).raw("status", msg.fill(msg.raw(statusKey(p, now)), Msg.vars().text("by", p.revokedBy())));
-            Platform.send(asker, Msg.MM.deserialize(msg.fill(msg.raw("history.line"), v)));
+                    ? msg.raw("history.length-part", v) : "";
+            v.raw("length_part", lengthPart).raw("status", msg.raw(statusKey(p, now), Msg.vars().text("by", p.revokedBy())));
+            Platform.send(asker, Msg.MM.deserialize(msg.raw("history.line", v)));
         }
     }
 
@@ -625,7 +624,7 @@ public final class Service {
             }
             return Msg.MM.serialize(banScreen(ban.get()));
         } catch (Exception e) {
-            plugin.getLogger().log(Level.SEVERE, "Could not check " + name + " for bans; letting them in", e);
+            plugin.getLogger().log(Level.SEVERE, Msg.console("ban-not-checked", "name", name), e);
             return null;
         }
     }

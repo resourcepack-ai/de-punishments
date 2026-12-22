@@ -100,7 +100,7 @@ public final class Dialogs {
         v.put("presence_dot", s.online() ? "online" : "offline");
         v.put("presence", s.online() ? msg.raw("panel.online")
                 : s.record() == null ? msg.raw("panel.never-joined")
-                : msg.fill(msg.raw("panel.last-seen"), Msg.vars().raw("ago", ago(s.record().lastSeen()))));
+                : msg.raw("panel.last-seen", Msg.vars().raw("ago", ago(s.record().lastSeen()))));
         v.put("warnings", String.valueOf(s.warnings()));
         v.put("total", String.valueOf(s.total()));
         v.put("mute_state", state(s.mute()));
@@ -126,7 +126,7 @@ public final class Dialogs {
         if (p.isEmpty()) return msg.raw("panel.no");
         Punishment x = p.get();
         if (x.permanent()) return msg.raw("panel.permanently");
-        return msg.fill(msg.raw("panel.left"), Msg.vars().raw("left",
+        return msg.raw("panel.left", Msg.vars().raw("left",
                 Durations.format(Math.max(0, x.expires() - System.currentTimeMillis()), msg.raw("permanent"))));
     }
 
@@ -169,8 +169,8 @@ public final class Dialogs {
         Map<String, String> v = new LinkedHashMap<>();
         v.put("target", p.target());
         boolean permanent = p.length() != null && p.length() == Durations.PERMANENT;
-        v.put("confirm_title", msg.fill(msg.raw(permanent ? "confirm.title-ban" : "confirm.title-tempban"), Msg.vars().raw("target", p.target())));
-        v.put("confirm_line", msg.fill(msg.raw(permanent ? "confirm.line-ban" : "confirm.line-tempban"),
+        v.put("confirm_title", msg.raw(permanent ? "confirm.title-ban" : "confirm.title-tempban", Msg.vars().raw("target", p.target())));
+        v.put("confirm_line", msg.raw(permanent ? "confirm.line-ban" : "confirm.line-tempban",
                 Msg.vars().raw("length", p.lengthLabel())));
         v.put("confirm_reason", p.reasonLabel());
         v.put("confirm_length", p.lengthLabel());
@@ -207,20 +207,20 @@ public final class Dialogs {
             // Staff type reasons; tags in one are shown as typed, so take them out.
             row.put("", net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().stripTags(p.reason()));
             row.put("id", String.valueOf(p.id()));
-            String status = msg.fill(msg.raw(Service.statusKey(p, now) + "-plain"), Msg.vars().raw("by", p.revokedBy()));
+            String status = msg.raw(Service.statusKey(p, now) + "-plain", Msg.vars().raw("by", p.revokedBy()));
             row.put("title", "#" + p.id() + " " + msg.type(p) + (status.isEmpty() ? "" : " · " + status));
             boolean timed = p.type() == Type.MUTE || p.type() == Type.BAN;
             row.put("meta", msg.raw("history.by") + " " + p.actorName() + " · "
                     + plugin.settings().dates.format(Instant.ofEpochMilli(p.created()))
-                    + (timed ? " · " + vars.map.get("length") : ""));
+                    + (timed ? " · " + vars.get("length") : ""));
             list.add(row);
         }
         Map<String, String> v = new LinkedHashMap<>();
         rows(v, "hist", list);
         v.put("target", target);
         v.put("history_summary", rows.isEmpty() ? msg.raw("history.clean")
-                : msg.fill(msg.raw("history.summary"), Msg.vars().raw("count", String.valueOf(total)).raw("warnings", String.valueOf(warnings))));
-        v.put("history_page", msg.fill(msg.raw("history.page"), Msg.vars().raw("page", String.valueOf(page)).raw("pages", String.valueOf(pages))));
+                : msg.raw("history.summary", Msg.vars().raw("count", String.valueOf(total)).raw("warnings", String.valueOf(warnings))));
+        v.put("history_page", msg.raw("history.page", Msg.vars().raw("page", String.valueOf(page)).raw("pages", String.valueOf(pages))));
         show(viewer, "history", v);
     }
 
@@ -251,7 +251,7 @@ public final class Dialogs {
         v.put("plist_note", online.isEmpty() ? msg.raw("players.nobody") : "");
         // Paging only when there is more than one page: Previous and Next are one-row lists.
         v.put("plist_page", pages <= 1 ? ""
-                : msg.fill(msg.raw("history.page"), Msg.vars().raw("page", String.valueOf(page)).raw("pages", String.valueOf(pages))));
+                : msg.raw("history.page", Msg.vars().raw("page", String.valueOf(page)).raw("pages", String.valueOf(pages))));
         rows(v, "pprev", page > 1 ? List.of(Map.of("", "1")) : List.of());
         rows(v, "pnext", page < pages ? List.of(Map.of("", "1")) : List.of());
         show(viewer, "players", v);

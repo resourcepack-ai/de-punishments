@@ -33,17 +33,17 @@ public final class Commands {
 
     public void register() {
         unregister();
-        add("punish", "punishments.punish", "/<command> [player]", this::punish);
-        add("warn", "punishments.warn", "/<command> <player> [-s] [reason]", (s, a) -> punishment(s, a, Type.WARN, false, "warn"));
-        add("unwarn", "punishments.unwarn", "/<command> <player>", (s, a) -> lift(s, a, Type.WARN, "unwarn"));
-        add("mute", "punishments.mute", "/<command> <player> [length] [-s] [reason]", (s, a) -> punishment(s, a, Type.MUTE, true, "mute"));
-        add("unmute", "punishments.unmute", "/<command> <player>", (s, a) -> lift(s, a, Type.MUTE, "unmute"));
-        add("kick", "punishments.kick", "/<command> <player> [-s] [reason]", (s, a) -> punishment(s, a, Type.KICK, false, "kick"));
-        add("tempban", "punishments.tempban", "/<command> <player> <length> [-s] [-ip] [reason]", (s, a) -> punishment(s, a, Type.BAN, true, "tempban"));
-        add("ban", "punishments.ban", "/<command> <player> [length] [-s] [-ip] [reason]", (s, a) -> punishment(s, a, Type.BAN, false, "ban"));
-        add("unban", "punishments.unban", "/<command> <player>", (s, a) -> lift(s, a, Type.BAN, "unban"));
-        add("history", "punishments.history", "/<command> <player>", this::history);
-        add("punishments", null, "/<command> <reload|revoke <id>>", this::admin);
+        add("punish", "punishments.punish", this::punish);
+        add("warn", "punishments.warn", (s, a) -> punishment(s, a, Type.WARN, false, "warn"));
+        add("unwarn", "punishments.unwarn", (s, a) -> lift(s, a, Type.WARN, "unwarn"));
+        add("mute", "punishments.mute", (s, a) -> punishment(s, a, Type.MUTE, true, "mute"));
+        add("unmute", "punishments.unmute", (s, a) -> lift(s, a, Type.MUTE, "unmute"));
+        add("kick", "punishments.kick", (s, a) -> punishment(s, a, Type.KICK, false, "kick"));
+        add("tempban", "punishments.tempban", (s, a) -> punishment(s, a, Type.BAN, true, "tempban"));
+        add("ban", "punishments.ban", (s, a) -> punishment(s, a, Type.BAN, false, "ban"));
+        add("unban", "punishments.unban", (s, a) -> lift(s, a, Type.BAN, "unban"));
+        add("history", "punishments.history", this::history);
+        add("punishments", null, this::admin);
         Bukkit.getOnlinePlayers().forEach(Player::updateCommands);
     }
 
@@ -62,7 +62,7 @@ public final class Commands {
         void run(CommandSender sender, String[] args);
     }
 
-    private void add(String key, String permission, String usage, Handler handler) {
+    private void add(String key, String permission, Handler handler) {
         Settings.CommandSpec spec = plugin.settings().command(key);
         if (!spec.enabled()) return;
         CommandMap map = Platform.commandMap();
@@ -75,7 +75,7 @@ public final class Commands {
             Command old = known.get(n);
             if (old != null && !(old instanceof PunishmentsCommand)) known.remove(n);
         }
-        PunishmentsCommand cmd = new PunishmentsCommand(key, spec.name(), spec.aliases(), permission, usage, handler);
+        PunishmentsCommand cmd = new PunishmentsCommand(key, spec.name(), spec.aliases(), permission, handler);
         map.register("punishments", cmd);
         // register() keeps an existing name's owner on a clash; make sure ours is the bare name.
         known.put(spec.name(), cmd);
@@ -87,8 +87,8 @@ public final class Commands {
         private final String key;
         private final Handler handler;
 
-        PunishmentsCommand(String key, String name, List<String> aliases, String permission, String usage, Handler handler) {
-            super(name, "Punishments: " + key, usage, aliases);
+        PunishmentsCommand(String key, String name, List<String> aliases, String permission, Handler handler) {
+            super(name, plugin.msg().raw("descriptions." + key), usageOf(key), aliases);
             this.key = key;
             this.handler = handler;
             setPermission(permission);
@@ -116,17 +116,11 @@ public final class Commands {
     // ---------------------------------------------------------------- handlers
 
     private void usage(CommandSender s, String key) {
-        String name = plugin.settings().command(key).name();
-        String usage = switch (key) {
-            case "warn", "kick" -> "/" + name + " <player> [-s] [reason]";
-            case "mute" -> "/" + name + " <player> [length] [-s] [reason]";
-            case "tempban" -> "/" + name + " <player> <length> [-s] [-ip] [reason]";
-            case "ban" -> "/" + name + " <player> [length] [-s] [-ip] [reason]";
-            case "history" -> "/" + name + " <player>";
-            case "punishments" -> "/" + name + " reload | revoke <id>";
-            default -> "/" + name + " <player>";
-        };
-        plugin.msg().tell(s, "errors.usage", Msg.vars().text("usage", usage));
+        plugin.msg().tell(s, "errors.usage", Msg.vars().text("usage", usageOf(key)));
+    }
+
+    private String usageOf(String key) {
+        return plugin.msg().raw("usage." + key, Msg.vars().raw("command", plugin.settings().command(key).name()));
     }
 
     private void punishment(CommandSender sender, String[] args, Type type, boolean temp, String key) {

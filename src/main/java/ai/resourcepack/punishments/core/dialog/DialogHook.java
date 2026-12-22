@@ -1,5 +1,6 @@
 package ai.resourcepack.punishments.core.dialog;
 
+import ai.resourcepack.punishments.core.Msg;
 import ai.resourcepack.dialogs.api.DialogEngine;
 import ai.resourcepack.dialogs.api.DialogEngineAPI;
 import ai.resourcepack.punishments.PunishmentsPlugin;
@@ -21,7 +22,7 @@ public final class DialogHook {
         api.installDrawn(plugin, Dialogs.NAMESPACE);
         for (String screen : new String[] {"panel", "confirm", "history", "players", "warned"}) {
             if (!api.ids().contains(Dialogs.NAMESPACE + ":" + screen)) {
-                plugin.getLogger().warning("Dialog Engine has no " + Dialogs.NAMESPACE + ":" + screen + "; the console above says why.");
+                plugin.getLogger().warning(Msg.console("screen-missing", "screen", Dialogs.NAMESPACE + ":" + screen));
             }
         }
         return new Dialogs(plugin, api);

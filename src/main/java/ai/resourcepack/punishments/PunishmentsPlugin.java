@@ -8,11 +8,6 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.io.File;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
-import java.util.List;
-
 /**
  * Punishments: warn, mute, kick, temp-ban and ban, from a dialog or a command.
  * The panel needs Dialog Engine (its dialogs ship in this jar); the commands
@@ -43,32 +38,31 @@ public final class PunishmentsPlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        msg = new Msg(this);
         if (updates != null) updates.stop();
         updates = SPIGOT_RESOURCE > 0 ? ai.resourcepack.common.update.UpdateCheck.spigot(this, SPIGOT_RESOURCE)
                 .name("Punishments")
                 .permission("punishments.update")
                 .enabledWhen(() -> getConfig().getBoolean("update-check", true))
-                .player((player, update) -> msg.tellRaw(player, "Punishments <white>" + update.latest()
-                        + "</white> is out (you have " + update.running() + "). <u><click:open_url:'" + update.url()
-                        + "'><hover:show_text:'" + update.url() + "'>Update</hover></click></u> "
-                        + "<dark_gray>·</dark_gray> <#8c9eff><u><click:open_url:'" + ai.resourcepack.common.banner.StartupBanner.DISCORD
+                .player((player, update) -> msg.tell(player, "update", Msg.vars().text("latest", update.latest())
+                        .text("running", update.running()).raw("url", update.url()),
+                        " <dark_gray>·</dark_gray> <#8c9eff><u><click:open_url:'" + ai.resourcepack.common.banner.StartupBanner.DISCORD
                         + "'><hover:show_text:'" + ai.resourcepack.common.banner.StartupBanner.DISCORD + "'>Discord</hover></click></u></#8c9eff>")) : null;
         ai.resourcepack.common.banner.StartupBanner banner = ai.resourcepack.common.banner.StartupBanner.begin(this)
                 .name("Punishments")
                 .addonOf("Dialog Engine")
-                .tagline("Warn, mute, kick and ban from a panel.")
+                .tagline(Msg.console("tagline"))
                 .docs("https://resourcepack.ai/docs/punishments");
         if (updates != null) banner.updates(updates);
-        if (!new File(getDataFolder(), "messages.yml").exists()) saveResource("messages.yml", false);
-        loadFiles();
+        loadSettings();
 
         Storage storage = new Storage(getConfig().getConfigurationSection("storage") == null
                 ? new YamlConfiguration() : getConfig().getConfigurationSection("storage"), getDataFolder());
         try {
             storage.open();
         } catch (Exception e) {
-            getLogger().severe("Could not open the punishment database: " + e.getMessage());
-            getLogger().severe("Punishments is disabled. Fix storage: in config.yml and restart.");
+            getLogger().severe(Msg.console("database-not-opened", "error", e.getMessage()));
+            getLogger().severe(Msg.console("disabled"));
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
@@ -82,14 +76,13 @@ public final class PunishmentsPlugin extends JavaPlugin {
         if (engine != null && engine.isEnabled()) {
             try {
                 dialogs = DialogHook.attach(this);
-                banner.ok("Panel", "/punish opens it");
+                banner.ok("Panel", Msg.console("panel-ready"));
             } catch (LinkageError | RuntimeException e) {
-                getLogger().warning("Dialog Engine is installed but could not be used (" + e + "); commands only."
-                        + " The panel needs Dialog Engine " + DIALOG_ENGINE_MIN + " or newer.");
+                getLogger().warning(Msg.console("dialog-engine-unusable", "error", e, "needed", DIALOG_ENGINE_MIN));
                 dialogs = null;
             }
         } else {
-            banner.ok("Panel", "Commands only. Install Dialog Engine for the panel");
+            banner.ok("Panel", Msg.console("panel-none"));
         }
 
         if (updates != null) updates.start();
@@ -104,7 +97,7 @@ public final class PunishmentsPlugin extends JavaPlugin {
         if (service != null) service.shutdown();
     }
 
-    private void loadFiles() {
+    private void loadSettings() {
         reloadConfig();
         settings = new Settings(getConfig());
         // A permission nobody declared is granted to every op. A cap or an
@@ -118,14 +111,11 @@ public final class PunishmentsPlugin extends JavaPlugin {
                 pm.addPermission(new org.bukkit.permissions.Permission(node, org.bukkit.permissions.PermissionDefault.FALSE));
             }
         }
-        YamlConfiguration defaults = new YamlConfiguration();
-        var in = getResource("messages.yml");
-        if (in != null) defaults = YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
-        msg = new Msg(YamlConfiguration.loadConfiguration(new File(getDataFolder(), "messages.yml")), defaults);
     }
 
     public void reloadEverything() {
-        loadFiles();
+        msg = new Msg(this);
+        loadSettings();
         commands.register();
     }
 

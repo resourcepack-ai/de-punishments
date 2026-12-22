@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'ai.resourcepack'
-version = '0.1.4'
+version = '0.1.5'
 
 java {
     toolchain {
@@ -112,7 +112,14 @@ dependencies {
         exclude group: 'net.md-5'
         exclude group: 'org.jetbrains'
     }
-    implementation 'ai.resourcepack:common:0.8.1'
+    implementation 'ai.resourcepack:common:0.10.0'
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.0'
+    testRuntimeOnly 'org.yaml:snakeyaml:2.2'
+}
+
+test {
+    useJUnitPlatform()
 }
 
 processResources {

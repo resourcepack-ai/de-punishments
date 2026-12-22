@@ -1,5 +1,6 @@
 package ai.resourcepack.punishments.core;
 
+import ai.resourcepack.common.text.Messages;
 import ai.resourcepack.punishments.PunishmentsPlugin;
 import ai.resourcepack.punishments.api.Punishment;
 
@@ -53,7 +54,7 @@ public final class Durations {
         return total;
     }
 
-    /** "2d 3h", "45m", "Permanent" (the word comes from messages.yml). */
+    /** "2d 3h", "45m", "Permanent" (all of it comes from messages.yml). */
     public static String format(long millis, String permanentWord) {
         if (millis < 0) return permanentWord;
         long s = Math.max(1, millis / 1000);
@@ -62,11 +63,15 @@ public final class Durations {
         long h = s / 3600; s %= 3600;
         long m = s / 60; s %= 60;
         StringBuilder out = new StringBuilder();
-        if (y > 0) out.append(y).append("y ");
-        if (d > 0) out.append(d).append("d ");
-        if (h > 0 && y == 0) out.append(h).append("h ");
-        if (m > 0 && y == 0 && d == 0) out.append(m).append("m ");
-        if (out.isEmpty()) out.append(s).append("s ");
+        if (y > 0) out.append(part("years", y));
+        if (d > 0) out.append(part("days", d));
+        if (h > 0 && y == 0) out.append(part("hours", h));
+        if (m > 0 && y == 0 && d == 0) out.append(part("minutes", m));
+        if (out.isEmpty()) out.append(part("seconds", s));
         return out.toString().trim();
+    }
+
+    private static String part(String unit, long count) {
+        return Messages.get("durations." + unit, "count", count) + " ";
     }
 }
